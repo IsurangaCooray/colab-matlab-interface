@@ -1,0 +1,38 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+
+# Environment & credentials
+.env
+*.lic
+.MathWorks/
+
+# MathWorks runtime artifacts (never commit installers or binaries)
+mpm
+base-dependencies.txt
+matlab/
+matlab_install/
+*.mat
+*.fig
+*.slx
+*.mlx
+
+# Temporary generated plots
+app/static/plots/*.png
+!app/static/plots/.gitkeep
+
+# PyInstaller build artifacts
+build/
+dist/
+*.spec
+
+
+# OS & IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
