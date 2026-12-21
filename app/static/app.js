@@ -96,12 +96,35 @@ function renderPlots(plots) {
     return;
   }
   plotsContainer.innerHTML = "";
-  for (const url of plots) {
+  plots.forEach((url, idx) => {
+    const cleanUrl = url.replace(/^\//, "");
+    const card = document.createElement("div");
+    card.className = "plot-card";
+
+    const bar = document.createElement("div");
+    bar.className = "plot-card-bar";
+
+    const label = document.createElement("span");
+    label.className = "hint";
+    label.textContent = `Figure ${idx + 1}`;
+
+    const dl = document.createElement("a");
+    dl.href = cleanUrl;
+    dl.download = `matlab_figure_${idx + 1}.png`;
+    dl.className = "btn-mini plot-dl-btn";
+    dl.textContent = "Download PNG";
+
+    bar.appendChild(label);
+    bar.appendChild(dl);
+
     const img = document.createElement("img");
-    img.src = url.replace(/^\//, "");
-    img.alt = "MATLAB Figure";
-    plotsContainer.appendChild(img);
-  }
+    img.src = cleanUrl;
+    img.alt = `MATLAB Figure ${idx + 1}`;
+
+    card.appendChild(bar);
+    card.appendChild(img);
+    plotsContainer.appendChild(card);
+  });
 }
 
 function renderWorkspace(vars) {
@@ -127,9 +150,27 @@ async function loadFiles() {
     }
     for (const f of data.files) {
       const li = document.createElement("li");
-      li.textContent = f.is_dir ? `[dir] ${f.name}` : f.name;
+      const nameSpan = document.createElement("span");
+      nameSpan.className = "file-name";
+      nameSpan.textContent = f.is_dir ? `[dir] ${f.name}` : f.name;
+      li.appendChild(nameSpan);
+
       if (!f.is_dir) {
         li.addEventListener("click", () => openFile(f.name));
+        li.addEventListener("contextmenu", (e) => {
+          e.preventDefault();
+          deleteFile(f.name);
+        });
+
+        const delBtn = document.createElement("button");
+        delBtn.className = "file-del-btn";
+        delBtn.title = `Delete ${f.name}`;
+        delBtn.textContent = "×";
+        delBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          deleteFile(f.name);
+        });
+        li.appendChild(delBtn);
       }
       fileList.appendChild(li);
     }
@@ -159,6 +200,18 @@ async function saveFile() {
     await loadFiles();
   } catch (err) {
     consoleOutput.textContent = `Save failed: ${err.message}`;
+  }
+}
+
+async function deleteFile(name) {
+  if (!confirm(`Delete "${name}"?`)) return;
+  try {
+    await apiFetch(`api/files?path=${encodeURIComponent(name)}`, {
+      method: "DELETE",
+    });
+    await loadFiles();
+  } catch (err) {
+    consoleOutput.textContent = `Delete failed: ${err.message}`;
   }
 }
 
