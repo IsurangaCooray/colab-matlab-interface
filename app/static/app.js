@@ -36,6 +36,9 @@ async function loadStatus() {
     } else {
       statusBadge.textContent = "MATLAB Disconnected";
       statusBadge.className = "badge badge-err";
+      if (data.error) {
+        consoleOutput.textContent = `MATLAB connection error:\n${data.error}`;
+      }
     }
   } catch (err) {
     statusBadge.textContent = "Server Error";
@@ -65,6 +68,9 @@ async function runCode() {
 
     renderPlots(data.plots || []);
     renderWorkspace(data.workspace || []);
+    if (data.success) {
+      loadStatus();
+    }
   } catch (err) {
     consoleOutput.textContent = `Request failed: ${err.message}`;
   } finally {

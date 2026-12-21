@@ -57,7 +57,10 @@ class MatlabRunner:
             if sessions:
                 self._eng = matlab.engine.connect_matlab(sessions[0])
             else:
-                self._eng = matlab.engine.start_matlab()
+                if not os.environ.get("MLM_LICENSE_FILE"):
+                    self._eng = matlab.engine.start_matlab("-licmode onlinelicensing")
+                else:
+                    self._eng = matlab.engine.start_matlab()
 
             # Prevent GUI window popups in headless environments like Google Colab
             self._eng.eval("set(0, 'DefaultFigureVisible', 'off');", nargout=0)
