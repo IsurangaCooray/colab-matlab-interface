@@ -22,16 +22,19 @@ A lightweight, open-source browser IDE that lets you run **MATLAB** on **Google 
 
 ---
 
-## Windows Desktop `.exe` Launcher (Optional)
-If you want a standalone desktop app window on a low-power Windows laptop:
-1. Run `launcher.py` directly (`python launcher.py`) **or** build `dist\ColabMatlabLauncher.exe` by running:
-   ```bat
-   build_exe.bat
-   ```
-2. In the launcher:
+## Windows Desktop `.exe` & Installer (Optional)
+If you want a standalone desktop app on a low-power Windows laptop (no Python required for end users):
+
+### Option 1: Download the Windows Installer (GitHub Releases)
+1. Go to the **Releases** page of this repository and download `ColabMatlabLauncher-Setup.exe`.
+2. Run the installer (installs per-user; **no Administrator rights required**).
+3. Launch **Colab MATLAB Launcher** from the Start Menu or Desktop:
    - Click **Open Colab in Browser** to sign in with Google and run `colab_launcher.ipynb`.
-   - Paste the `trycloudflare.com` URL printed by Cell 4A and click **Connect App Window** to open the IDE in a clean standalone window (via Edge/Chrome app mode).
-   - Or click **Launch Local Mode** to test locally in Demo Mode (or with local MATLAB).
+   - Paste the `trycloudflare.com` URL printed by Cell 4A and click **Connect App Window** to open the IDE in a clean standalone window.
+
+### Option 2: Build Locally or Trigger a Release
+- **Local `.exe` build:** Run `build_exe.bat` (creates `dist\ColabMatlabLauncher.exe`). If you have [Inno Setup 6](https://jrsoftware.org/isinfo.php) installed, compile `installer.iss` to produce `dist\ColabMatlabLauncher-Setup.exe`.
+- **Automatic GitHub Release:** Push a version tag (`git tag v1.0.0 && git push origin v1.0.0`) or run the **Build Windows Installer** workflow from the **Actions** tab.
 
 ---
 
