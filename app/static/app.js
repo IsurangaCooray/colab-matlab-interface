@@ -51,13 +51,22 @@ async function runCode() {
   runBtn.textContent = "Running...";
   consoleOutput.textContent = "Executing...";
   elapsedLabel.textContent = "";
+  const startedAt = Date.now();
 
   try {
-    const data = await apiFetch("api/run", {
+    const startData = await apiFetch("api/run", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ code: codeEditor.value }),
     });
+
+    let data = startData;
+    while (data.status === "running") {
+      const secs = Math.floor((Date.now() - startedAt) / 1000);
+      consoleOutput.textContent = `Executing... (${secs}s)`;
+      await new Promise((r) => setTimeout(r, 1000));
+      data = await apiFetch(`api/jobs/${encodeURIComponent(startData.job_id)}`);
+    }
 
     let text = data.stdout || "";
     if (data.stderr) {

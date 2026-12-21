@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import os
+import uuid
+from concurrent.futures import Future, ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
 
@@ -21,6 +23,8 @@ WORKSPACE_DIR = Path(
 ).resolve()
 
 runner = MatlabRunner(workspace_dir=WORKSPACE_DIR, plots_dir=PLOTS_DIR)
+executor = ThreadPoolExecutor(max_workers=1)
+jobs: dict[str, Future[Any]] = {}
 
 app = FastAPI(title="Colab MATLAB Lightweight Interface", version="1.0.0")
 app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
@@ -56,8 +60,24 @@ def status() -> dict[str, Any]:
 
 @app.post("/api/run")
 def run_code(req: RunRequest) -> dict[str, Any]:
-    result = runner.run_code(req.code)
+    job_id = uuid.uuid4().hex[:12]
+    jobs[job_id] = executor.submit(runner.run_code, req.code)
+    return {"job_id": job_id, "status": "running"}
+
+
+@app.get("/api/jobs/{job_id}")
+def get_job(job_id: str) -> dict[str, Any]:
+    fut = jobs.get(job_id)
+    if fut is None:
+        raise HTTPException(status_code=404, detail="Job not found")
+    if not fut.done():
+        return {"job_id": job_id, "status": "running"}
+
+    result = fut.result()
+    jobs.pop(job_id, None)
     return {
+        "job_id": job_id,
+        "status": "done",
         "success": result.success,
         "stdout": result.stdout,
         "stderr": result.stderr,

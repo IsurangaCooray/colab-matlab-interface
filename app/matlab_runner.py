@@ -157,7 +157,7 @@ class MatlabRunner:
                 "figs__ = flipud(get(groot, 'Children')); "
                 "for idx__ = 1:numel(figs__), "
                 f"fname__ = fullfile('{escaped_dir}', sprintf('fig_{run_id}_%d.png', idx__)); "
-                "try, exportgraphics(figs__(idx__), fname__, 'Resolution', 150); "
+                "try, print(figs__(idx__), fname__, '-dpng', '-r150'); "
                 "catch, saveas(figs__(idx__), fname__); end; "
                 "end; "
                 "close all force; clear figs__ idx__ fname__;"
